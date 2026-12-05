@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Sunset Tracker: dated API and model shutdowns, Dec 2026 to Apr 2027</title>
+<meta name="description" content="Dated API and model shutdowns from OpenAI, Google, Shopify, Apple and Microsoft, each checked on the vendor's own page, with a free read-only scanner to find affected code.">
+<meta property="og:title" content="API Sunset Tracker">
+<meta property="og:description" content="gpt-5 and o3 stop 11 Dec. Google Custom Search 1 Jan. Apple Ads v5 26 Jan. Microsoft Ads SOAP 31 Jan. Each date checked on the vendor's page, with a free scanner.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://prajwalsaggurthi.github.io/api-sunset-tracker/">
+<meta property="og:image" content="https://prajwalsaggurthi.github.io/api-sunset-tracker/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #0f172a;
+    --muted: #475569;
+    --line: #e2e8f0;
+    --soft: #f8fafc;
+    --accent: #0f766e;
+    --accent-ink: #ffffff;
+    --soon: #b91c1c;
+    --soon-bg: #fef2f2;
+    --mid: #92400e;
+    --mid-bg: #fffbeb;
+    --later: #166534;
+    --later-bg: #f0fdf4;
+    --past: #475569;
+    --past-bg: #f1f5f9;
+    --radius: 8px;
+    --max: 1120px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+  }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:hover { color: #115e59; }
+  :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; border-radius: 4px; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+  header { padding: 40px 0 16px; }
+  h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.01em; }
+  .lede { color: var(--muted); max-width: 70ch; margin: 0 0 8px; }
+  .meta { color: var(--muted); font-size: 0.9rem; margin: 0; }
+  .next {
+    margin: 20px 0 8px; padding: 14px 16px; border: 1px solid var(--line);
+    border-left: 4px solid var(--soon); border-radius: var(--radius); background: var(--soft);
+  }
+  .next strong { display: block; font-size: 1.05rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 24px 0 12px; }
+  .field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 260px; min-width: 0; }
+  label { font-weight: 600; font-size: 0.9rem; }
+  input[type="search"] {
+    font: inherit; padding: 10px 12px; border: 1px solid #94a3b8; border-radius: var(--radius);
+    width: 100%; min-height: 44px; background: #fff; color: var(--fg);
+  }
+  .count { color: var(--muted); font-size: 0.9rem; margin: 0 0 8px; }
+  table { width: 100%; border-collapse: collapse; }
+  caption { text-align: left; font-weight: 600; padding: 0 0 8px; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 10px; border-bottom: 1px solid var(--line); }
+  th { font-size: 0.85rem; color: var(--muted); font-weight: 600; background: var(--soft); }
+  td { overflow-wrap: anywhere; }
+  .date { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .vendor { font-weight: 600; overflow-wrap: normal; }
+  code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--soft); padding: 1px 4px; border-radius: 4px; border: 1px solid var(--line); }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .soon { color: var(--soon); background: var(--soon-bg); }
+  .mid { color: var(--mid); background: var(--mid-bg); }
+  .later { color: var(--later); background: var(--later-bg); }
+  .past { color: var(--past); background: var(--past-bg); }
+  .links { display: flex; flex-direction: column; gap: 4px; font-size: 0.92rem; }
+  .links a { white-space: nowrap; }
+  .empty { padding: 24px 16px; border: 1px dashed #94a3b8; border-radius: var(--radius); margin-top: 12px; }
+  .empty button {
+    font: inherit; margin-left: 4px; padding: 6px 12px; min-height: 36px; border-radius: var(--radius);
+    border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer;
+  }
+  .empty button:hover { background: #115e59; }
+  section { margin: 40px 0; }
+  h2 { font-size: 1.3rem; margin: 0 0 12px; }
+  ul.tools { padding-left: 20px; margin: 0; }
+  ul.tools li { margin: 6px 0; }
+  footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 0.9rem; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  /* Phone: rows become cards */
+  @media (max-width: 760px) {
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    table, tbody, tr, td { display: block; width: 100%; }
+    tr { border: 1px solid var(--line); border-radius: var(--radius); margin: 0 0 12px; padding: 4px 0; }
+    td { border: 0; padding: 6px 14px; }
+    td::before { content: attr(data-label); display: block; font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    caption { display: block; width: 100%; padding-bottom: 12px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    a, .empty button { transition: color 150ms ease, background-color 150ms ease; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>API Sunset Tracker</h1>
+    <p class="lede">Dated API and model shutdowns from December 2026 to April 2027. Every date was checked on the vendor's own page. Each row links that page, a free read-only scanner that finds affected code, and a paid migration kit if you want the fix ready-made.</p>
+    <p class="meta">Last checked 5 December 2026. Spot a wrong or moved date? <a href="https://github.com/PrajwalSaggurthi/api-sunset-tracker/issues">Open an issue</a>.</p>
+    <div class="next" id="next" hidden></div>
+  </header>
+
+  <main>
+    <form class="controls" role="search" onsubmit="return false">
+      <div class="field">
+        <label for="q">Filter by vendor, API or model</label>
+        <input id="q" name="q" type="search" placeholder="e.g. openai, gpt-4o, shopify, soap" autocomplete="off" spellcheck="false">
+      </div>
+    </form>
+    <p class="count" id="count" role="status" aria-live="polite"></p>
+
+    <table id="sunsets">
+      <caption>Shutdowns, earliest first</caption>
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Vendor</th>
+          <th scope="col">What stops</th>
+          <th scope="col">Move to</th>
+          <th scope="col">Days left</th>
+          <th scope="col">Links</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>
+      <span id="empty-text"></span>
+      <button type="button" id="clear">Clear filter</button>
+    </div>
+    <noscript><p>Turn on JavaScript to see the table, or read the dates in this page's source.</p></noscript>
+
+    <section aria-labelledby="other">
+      <h2 id="other">Other free checks (no fixed date)</h2>
+      <ul class="tools">
+        <li><a href="https://github.com/PrajwalSaggurthi/supabase-legacy-key-finder">supabase-legacy-key-finder</a>: finds code still using Supabase's legacy <code>anon</code> and <code>service_role</code> JWT keys.</li>
+        <li><a href="https://github.com/PrajwalSaggurthi/gcp-spend-cap-check">gcp-spend-cap-check</a>: checks a Google Cloud project for missing spend caps, unrestricted API keys and unbounded Cloud Run services.</li>
+        <li><a href="https://github.com/PrajwalSaggurthi/aadhaar-pan-leak-scan">aadhaar-pan-leak-scan</a>: finds Aadhaar and PAN numbers in code, logs and fixtures (India DPDP Rules).</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built by Saggurthi Labs. The scanners are MIT licensed and read-only; they never print matched lines. Paid kits are on <a href="https://payhip.com/saggurthilabs">Payhip</a>. Not affiliated with any vendor listed. Dates can move: check the source link before you plan around one.</p>
+  </footer>
+</div>
+
+<script>
+const SUNSETS = [
+  { date: "2026-12-11", vendor: "OpenAI", what: "gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3, o3-pro",
+    to: "gpt-6.2-sol, gpt-6.1-terra, gpt-6-luna (GPT-6.2 models reject temperature and top_p)",
+    source: "https://developers.openai.com/api/docs/deprecations",
+    scanner: "https://github.com/PrajwalSaggurthi/openai-model-shutdown-check",
+    kit: "https://payhip.com/b/cAIWh", tags: "openai gpt gpt5 o3 reasoning llm" },
+  { date: "2027-01-01", vendor: "Google", what: "Custom Search JSON API (Programmable Search Engine API)",
+    to: "Google's site-search option or a third-party web search API",
+    source: "https://developers.google.com/custom-search/v1/overview",
+    scanner: "https://github.com/PrajwalSaggurthi/google-custom-search-shutdown-check",
+    kit: "https://payhip.com/b/s1Zmz", tags: "google cse pse programmable search customsearch" },
+  { date: "2027-01-01", vendor: "Shopify", what: "Public apps without expiring offline access tokens are delisted from the App Store",
+    to: "Expiring offline access tokens",
+    source: "https://shopify.dev/changelog/migrate-to-expiring-offline-access-tokens-before-january-2027",
+    scanner: "https://github.com/PrajwalSaggurthi/shopify-expiring-token-check",
+    kit: "https://payhip.com/b/iVaC4", tags: "shopify oauth token offline admin api app store" },
+  { date: "2027-01-06", vendor: "OpenAI", what: "tts-1, tts-1-hd, gpt-4o-mini-tts",
+    to: "gpt-realtime-2.1-mini on the Realtime API (not supported on /v1/audio/speech)",
+    source: "https://developers.openai.com/api/docs/deprecations",
+    scanner: "https://github.com/PrajwalSaggurthi/openai-model-shutdown-check",
+    kit: "https://payhip.com/b/cAIWh", tags: "openai tts speech audio voice realtime" },
+  { date: "2027-01-14", vendor: "OpenAI", what: "gpt-4o, gpt-4o-mini, gpt-4.1, gpt-4.1-mini dated snapshots",
+    to: "gpt-6-luna",
+    source: "https://developers.openai.com/api/docs/deprecations",
+    scanner: "https://github.com/PrajwalSaggurthi/openai-model-shutdown-check",
+    kit: "https://payhip.com/b/cAIWh", tags: "openai gpt-4o gpt4o gpt-4.1 mini llm" },
+  { date: "2027-01-26", vendor: "Apple", what: "Apple Ads Campaign Management API v5",
+    to: "Apple Ads Platform API",
+    source: "https://developer.apple.com/documentation/apple_ads",
+    scanner: "https://github.com/PrajwalSaggurthi/apple-ads-v5-sunset-check",
+    kit: "https://payhip.com/b/e75Lf", tags: "apple search ads asa campaign management v5 adtech" },
+  { date: "2027-01-31", vendor: "Microsoft", what: "Microsoft Advertising SOAP API (v13)",
+    to: "Microsoft Advertising REST API",
+    source: "https://learn.microsoft.com/en-us/advertising/guides/migrate-to-rest",
+    scanner: "https://github.com/PrajwalSaggurthi/msads-soap-finder",
+    kit: "https://payhip.com/b/arQy8", tags: "microsoft bing ads advertising soap rest bingads" },
+  { date: "2027-02-01", vendor: "Microsoft", what: "Defender for Endpoint and Defender XDR Advanced Hunting APIs",
+    to: "Microsoft Graph runHuntingQuery",
+    source: "https://learn.microsoft.com/en-us/graph/api/resources/security-api-overview?view=graph-rest-1.0#migrate-from-the-older-apis",
+    scanner: "https://github.com/PrajwalSaggurthi/defender-hunting-api-retirement-check",
+    kit: "https://payhip.com/b/2FbUq", tags: "microsoft defender xdr mde kql hunting graph security" },
+  { date: "2027-02-26", vendor: "OpenAI", what: "whisper-1, gpt-4o-transcribe models, /v1/audio/translations",
+    to: "gpt-transcribe or gpt-live-transcribe; /v1/realtime/translations",
+    source: "https://developers.openai.com/api/docs/deprecations",
+    scanner: "https://github.com/PrajwalSaggurthi/openai-model-shutdown-check",
+    kit: "https://payhip.com/b/cAIWh", tags: "openai whisper transcribe transcription translation audio" },
+  { date: "2027-03-01", vendor: "Shopify", what: "ScriptTags stop running on the online store",
+    to: "Theme app extensions (app embed blocks)",
+    source: "https://shopify.dev/changelog/online-store-script-tags-deprecation",
+    scanner: "https://github.com/PrajwalSaggurthi/shopify-scripttag-check",
+    kit: "https://payhip.com/b/R92Dj", tags: "shopify scripttag script tag theme app embed storefront" },
+  { date: "2027-04-01", vendor: "Shopify", what: "Admin API rejects non-expiring offline tokens (HTTP 403)",
+    to: "Expiring offline access tokens",
+    source: "https://shopify.dev/changelog/migrate-to-expiring-offline-access-tokens-before-january-2027",
+    scanner: "https://github.com/PrajwalSaggurthi/shopify-expiring-token-check",
+    kit: "https://payhip.com/b/iVaC4", tags: "shopify oauth token offline admin api 403" }
+];
+
+const rowsEl = document.getElementById("rows");
+const countEl = document.getElementById("count");
+const emptyEl = document.getElementById("empty");
+const emptyText = document.getElementById("empty-text");
+const tableEl = document.getElementById("sunsets");
+const q = document.getElementById("q");
+
+function todayLocal() {
+  const now = new Date();
+  return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+}
+function daysLeft(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return Math.round((Date.UTC(y, m - 1, d) - todayLocal()) / 86400000);
+}
+function fmtDate(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+function pill(n) {
+  const span = document.createElement("span");
+  span.className = "pill " + (n < 0 ? "past" : n <= 30 ? "soon" : n <= 90 ? "mid" : "later");
+  span.textContent = n < 0 ? "Shut down" : n === 0 ? "Today" : n === 1 ? "1 day" : n + " days";
+  return span;
+}
+function link(href, text, label) {
+  const a = document.createElement("a");
+  a.href = href; a.textContent = text; a.setAttribute("aria-label", label);
+  a.rel = "noopener";
+  return a;
+}
+function cell(label, child, cls) {
+  const td = document.createElement("td");
+  td.dataset.label = label;
+  if (cls) td.className = cls;
+  if (typeof child === "string") td.textContent = child; else td.appendChild(child);
+  return td;
+}
+
+const sorted = SUNSETS.slice().sort((a, b) => a.date.localeCompare(b.date));
+
+function render() {
+  const term = q.value.trim().toLowerCase();
+  const shown = sorted.filter(s => !term ||
+    (s.vendor + " " + s.what + " " + s.to + " " + s.tags).toLowerCase().includes(term));
+  rowsEl.replaceChildren();
+  for (const s of shown) {
+    const n = daysLeft(s.date);
+    const tr = document.createElement("tr");
+    const time = document.createElement("time");
+    time.dateTime = s.date; time.textContent = fmtDate(s.date);
+    const links = document.createElement("div");
+    links.className = "links";
+    links.append(
+      link(s.source, "Vendor source", s.vendor + " source for " + s.what),
+      link(s.scanner, "Free scanner", "Free scanner for " + s.what),
+      link(s.kit, "Migration kit", "Paid migration kit for " + s.what)
+    );
+    tr.append(
+      cell("Date", time, "date"),
+      cell("Vendor", s.vendor, "vendor"),
+      cell("What stops", s.what),
+      cell("Move to", s.to),
+      cell("Days left", pill(n)),
+      cell("Links", links)
+    );
+    rowsEl.appendChild(tr);
+  }
+  const none = shown.length === 0;
+  tableEl.hidden = none;
+  emptyEl.hidden = !none;
+  if (none) emptyText.textContent = 'No shutdowns match "' + q.value.trim() + '".';
+  countEl.textContent = term ? shown.length + " of " + sorted.length + " shutdowns shown" : sorted.length + " shutdowns";
+}
+
+function renderNext() {
+  const upcoming = sorted.filter(s => daysLeft(s.date) >= 0);
+  if (!upcoming.length) return;
+  const s = upcoming[0];
+  const n = daysLeft(s.date);
+  const box = document.getElementById("next");
+  const strong = document.createElement("strong");
+  strong.textContent = "Next: " + s.vendor + " on " + fmtDate(s.date) + " (" + (n === 0 ? "today" : n === 1 ? "1 day" : n + " days") + ")";
+  const p = document.createElement("span");
+  p.textContent = s.what + ". ";
+  p.append(link(s.scanner, "Check your code", "Free scanner for " + s.what), document.createTextNode("."));
+  box.append(strong, p);
+  box.hidden = false;
+}
+
+const params = new URLSearchParams(location.search);
+if (params.get("q")) q.value = params.get("q");
+q.addEventListener("input", () => {
+  const url = new URL(location.href);
+  if (q.value.trim()) url.searchParams.set("q", q.value.trim()); else url.searchParams.delete("q");
+  history.replaceState(null, "", url);
+  render();
+});
+document.getElementById("clear").addEventListener("click", () => {
+  q.value = ""; history.replaceState(null, "", location.pathname); render(); q.focus();
+});
+renderNext();
+render();
+</script>
+</body>
+</html>
