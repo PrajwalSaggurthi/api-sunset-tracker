@@ -1,6 +1,6 @@
 # API Sunset Tracker
 
-A one-page list of dated API and model shutdowns from December 2026 to April 2027: OpenAI, Google, Shopify, Apple and Microsoft. Every date was checked on the vendor's own page, and each row links:
+A one-page list of dated API and model shutdowns from December 2026 to September 2027: OpenAI, Google, Shopify, Apple, Microsoft and HubSpot. Every date was checked on the vendor's own page, and each row links:
 
 - the vendor's source page;
 - a free, read-only scanner that finds affected code;

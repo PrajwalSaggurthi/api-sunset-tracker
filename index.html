@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>API Sunset Tracker: dated API and model shutdowns, Dec 2026 to Apr 2027</title>
-<meta name="description" content="Dated API and model shutdowns from OpenAI, Google, Shopify, Apple and Microsoft (incl. Exchange Online EWS), each checked on the vendor's own page, with a free read-only scanner to find affected code.">
+<title>API Sunset Tracker: dated API and model shutdowns, Dec 2026 to Sept 2027</title>
+<meta name="description" content="Dated API and model shutdowns from OpenAI, Google, Shopify, Apple, Microsoft (incl. Exchange Online EWS) and HubSpot, each checked on the vendor's own page, with a free read-only scanner to find affected code.">
 <meta property="og:title" content="API Sunset Tracker">
 <meta property="og:description" content="gpt-5 and o3 stop 11 Dec. Google Custom Search 1 Jan. Apple Ads v5 26 Jan. Microsoft Ads SOAP 31 Jan. Each date checked on the vendor's page, with a free scanner.">
 <meta property="og:type" content="website">
@@ -106,7 +106,7 @@
 <div class="wrap">
   <header>
     <h1>API Sunset Tracker</h1>
-    <p class="lede">Dated API and model shutdowns from December 2026 to April 2027. Every date was checked on the vendor's own page. Each row links that page, a free read-only scanner that finds affected code, and a paid migration kit if you want the fix ready-made.</p>
+    <p class="lede">Dated API and model shutdowns from December 2026 to September 2027. Every date was checked on the vendor's own page. Each row links that page, a free read-only scanner that finds affected code, and a paid migration kit if you want the fix ready-made.</p>
     <p class="meta">Last checked 5 December 2026. Spot a wrong or moved date? <a href="https://github.com/PrajwalSaggurthi/api-sunset-tracker/issues">Open an issue</a>.</p>
     <div class="next" id="next" hidden></div>
   </header>
@@ -207,6 +207,21 @@ const SUNSETS = [
     source: "https://shopify.dev/changelog/online-store-script-tags-deprecation",
     scanner: "https://github.com/PrajwalSaggurthi/shopify-scripttag-check",
     kit: "https://payhip.com/b/R92Dj", tags: "shopify scripttag script tag theme app embed storefront" },
+  { date: "2027-02-01", vendor: "HubSpot", what: "Design manager serverless functions (/_hcms/api/) stop running",
+    to: "Developer project serverless functions (/hs/serverless/, platform 2026.09)",
+    source: "https://developers.hubspot.com/changelog/sunsetting-design-manager-serverless-functions-and-older-node.js-runtimes-for-custom-code-actions",
+    scanner: "https://github.com/PrajwalSaggurthi/hubspot-legacy-api-check",
+    kit: "https://payhip.com/b/Td2Mg", tags: "hubspot serverless hcms cms functions developer projects" },
+  { date: "2027-03-30", vendor: "HubSpot", what: "v4 APIs (e.g. /crm/v4/ associations) become unsupported",
+    to: "Date-based API version 2026-09",
+    source: "https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when",
+    scanner: "https://github.com/PrajwalSaggurthi/hubspot-legacy-api-check",
+    kit: "https://payhip.com/b/Td2Mg", tags: "hubspot crm v4 associations api 2026-09 dbv" },
+  { date: "2027-09", vendor: "HubSpot", what: "v1-v3 APIs, legacy public apps and legacy private apps unsupported",
+    to: "Date-based API version 2026-09, project-based apps or Service Keys",
+    source: "https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when",
+    scanner: "https://github.com/PrajwalSaggurthi/hubspot-legacy-api-check",
+    kit: "https://payhip.com/b/Td2Mg", tags: "hubspot crm contacts deals v1 v2 v3 private app hapikey 2026-09" },
   { date: "2027-04-01", vendor: "Microsoft", what: "Exchange Web Services (EWS) in Exchange Online (allow list required since 10 Oct 2026)",
     to: "Microsoft Graph",
     source: "https://techcommunity.microsoft.com/blog/exchange/exchange-online-ews-your-time-is-almost-up/4492361",
@@ -232,11 +247,13 @@ function todayLocal() {
 }
 function daysLeft(iso) {
   const [y, m, d] = iso.split("-").map(Number);
-  return Math.round((Date.UTC(y, m - 1, d) - todayLocal()) / 86400000);
+  // Month-only dates ("2027-09") count to the 1st of the month.
+  return Math.round((Date.UTC(y, m - 1, d || 1) - todayLocal()) / 86400000);
 }
 function fmtDate(iso) {
   const [y, m, d] = iso.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const opts = d ? { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" } : { month: "short", year: "numeric", timeZone: "UTC" };
+  return new Date(Date.UTC(y, m - 1, d || 1)).toLocaleDateString("en-GB", opts);
 }
 function pill(n) {
   const span = document.createElement("span");
