@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>API Sunset Tracker: dated API and model shutdowns, Dec 2026 to Apr 2027</title>
-<meta name="description" content="Dated API and model shutdowns from OpenAI, Google, Shopify, Apple and Microsoft, each checked on the vendor's own page, with a free read-only scanner to find affected code.">
+<meta name="description" content="Dated API and model shutdowns from OpenAI, Google, Shopify, Apple and Microsoft (incl. Exchange Online EWS), each checked on the vendor's own page, with a free read-only scanner to find affected code.">
 <meta property="og:title" content="API Sunset Tracker">
 <meta property="og:description" content="gpt-5 and o3 stop 11 Dec. Google Custom Search 1 Jan. Apple Ads v5 26 Jan. Microsoft Ads SOAP 31 Jan. Each date checked on the vendor's page, with a free scanner.">
 <meta property="og:type" content="website">
@@ -207,6 +207,11 @@ const SUNSETS = [
     source: "https://shopify.dev/changelog/online-store-script-tags-deprecation",
     scanner: "https://github.com/PrajwalSaggurthi/shopify-scripttag-check",
     kit: "https://payhip.com/b/R92Dj", tags: "shopify scripttag script tag theme app embed storefront" },
+  { date: "2027-04-01", vendor: "Microsoft", what: "Exchange Web Services (EWS) in Exchange Online (allow list required since 10 Oct 2026)",
+    to: "Microsoft Graph",
+    source: "https://techcommunity.microsoft.com/blog/exchange/exchange-online-ews-your-time-is-almost-up/4492361",
+    scanner: "https://github.com/PrajwalSaggurthi/exchange-ews-retirement-check",
+    kit: "https://payhip.com/b/zTIGb", tags: "microsoft exchange online ews exchangelib office 365 outlook graph" },
   { date: "2027-04-01", vendor: "Shopify", what: "Admin API rejects non-expiring offline tokens (HTTP 403)",
     to: "Expiring offline access tokens",
     source: "https://shopify.dev/changelog/migrate-to-expiring-offline-access-tokens-before-january-2027",
